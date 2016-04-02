@@ -1,0 +1,93 @@
+# Executing programs remotely on home wireless router
+- 1. Set up SOAR (Seattle on access router) on home wireless router (OpenWrt):</br>
+Please take a look at [this link](https://github.com/XuefengHuang/seattle-package/tree/newapi)
+- 2. Access your router:</br>
+In this step, you will set up seash on your laptop so as to access your home wireless router's SOAR install.
+```
+git clone https://github.com/XuefengHuang/seash.git -b test
+cd seash
+cd scripts
+python initialize.py
+python build.py -t
+cd ../RUNNABLE
+python seash.py
+- You can press the Tab key to enable tab complete when typing commands.
+
+Enabled modules: factoids, geoip, modules, uploaddir, variables 
+```
+Seash needs your key pair now in order to contact your device. For testing, we have provided a key pair(test) and some example codes with you. 
+
+```
+ !> loadkeys test
+ !> as test
+test@ !> browse
+['7563041c6e00c8c7ada1a8149584fdc3d8c743fa:1224']
+Added targets: %1(7563041c6e00c8c7ada1a8149584fdc3d8c743fa:1224:v1)
+Added group 'browsegood' with 1 targets
+test@ !> on %1
+```
+- 3. Run experiment:</br>
+The fun part! Let's run some code that actually uses your home wireless router.
+```
+test@%1 !> upload example-get_station.r2py 
+test@%1 !> run example-get_station.r2py
+test@%1 !> show log
+Running program: example-get_station.r2py
+Arguments: []
+========================================
+[{'tx packets': '6190', 'signal': '-36 [-51, -36] dBm', 'rx packets': '55268', 'station': 'ac:81:12:53:8e:0f', 'tx bytes': '948077', 'tx retries': '32', 'rx bytes': '2303662', 'tx failed': '0', 'signal_avg': '-38 [-53, -38] dBm'}] 
+The number of station: 1 
+ac:81:12:53:8e:0f-36 [-51, -36] dBm 
+```
+
+# File operation:
+- Write hello world to result.txt and then read it.
+```
+# Repy V2 uses openfile(filename, create)
+# Boolean value decide whether creating file if such file doesn't exist
+myfileobject = openfile("result.txt", True)
+  
+# Use fileobject.writeat(data, offset) to write data into file
+myfileobject.writeat("hello world\n", 0)
+myfileobject.close()
+
+newfileobject = openfile("hello.file", False)
+  
+# Use fileobject.readat(sizelimit, offset) to read data from file
+myfilecontent = newfileobject.readat(None, 0)
+
+log(myfilecontent)
+newfileobject.close()
+```
+
+# Network operation:
+- Sending tcp packets to a connected client.
+```
+  data = "a"*50000
+  port = 63101
+  socketobject = openconnection('192.168.1.143', 55556, "192.168.1.1", port, 5)
+  t_start = getruntime()
+  while True:
+    try:
+      socketobject.send(data)
+    except SocketWouldBlockError:
+      sleep(0.005)
+```
+
+# Get current time
+```
+time = dy_import_module("time.r2py")
+random = dy_import_module("random.r2py")
+timeport = list(getresources()[0]["connport"])[0]
+time.time_updatetime(timeport)
+t = time.time_getunixtime()
+log(t)
+```
+
+# Library for home wireless router
+- Using station as an example. The call `get_station(interface)` returns real-time station data from the router. For detailed information, please see [here](API Documentation)
+```
+for i in range(len(get_station('wlan0'))):
+  log(get_station('wlan0')[i]['station'] + get_station('wlan0')[i]['signal'], '\n')
+log("The number of station: " + str(len(get_station('wlan0'))), '\n')
+```
