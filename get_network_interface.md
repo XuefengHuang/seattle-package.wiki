@@ -1,0 +1,13 @@
+# get_network_interface()
+- Purpose:
+  - Return a list of available network interfaces.
+- Arguments:
+  - None.
+- Exceptions:
+  - FileNotFoundError is raised if the file does not exist.
+- Side Effects:
+  - None.
+- Resource Consumption:
+  - Consumes 4K of procfsread.
+- Returns:
+  - The list of strings (interface name).
