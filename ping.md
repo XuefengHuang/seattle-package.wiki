@@ -1,0 +1,15 @@
+# ping(dest ip, count, timeout)
+- Purpose:
+ - A pure python ping implementation using raw sockets.
+- Arguments:
+  - dest ip: the address to communicate with.
+  - count: Stop after sending count ECHO REQUEST packets.
+  - timeout: Time to wait for a response, in seconds.
+- Exceptions:
+  - RepyArgumentError when the host name is not valid types or values.
+- Side Effects:
+  - None.
+- Resource Consumption:
+  - This operation consumes network bandwidth of 256 * count bytes netrecv, 256 * count bytes netsend.
+- Returns:
+  - ping statistics as a dict, such as {'avg':'27.302','min':'14.861','host':'192.168.1.1','max':'39.743','loss rate': 0.0}.
