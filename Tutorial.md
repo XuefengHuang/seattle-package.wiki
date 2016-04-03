@@ -40,6 +40,56 @@ The number of station: 1
 ac:81:12:53:8e:0f-36 [-51, -36] dBm 
 ```
 
+# Library for home wireless router
+## Station example
+- Using station as an example. The call `get_station(interface)` returns real-time station data from the router. we highly recommend that you include some error handling in your code, such as
+```
+try:
+  station = get_station('wlan0')
+except:
+  sleep(0.02)
+for i in range(len(station)):
+  log(station[i]['station'] + station[i]['signal'], '\n')
+```
+- The information of the connected station can then be extracted from the data returned:
+```
+ip = get_station('wlan0')[0]['ip']
+tx_bytes = get_station('wlan0')[0]['tx bytes']
+rx_bytes = get_station('wlan0')[0]['rx bytes']
+tx_retries = get_station('wlan0')[0]['tx retries']
+```
+- The number of connected stations can be returned:
+```
+station = get_station('wlan0')
+log("The number of station: " + str(len(station)), '\n')
+```
+
+## network statistics example
+- get_network_bytes will return the network traffic from an interface, such as
+```
+result = get_network_bytes('wlan0')
+trans = result['trans']
+recv = result['recv']
+rx_error = result['rx_error']
+tx_error = result['tx_error']
+rx_drop = result['rx_drop']
+tx_drop = result['tx_drop']
+```
+
+## Traceroute example
+- Traceroute get the route packets take to network host.
+```
+log("The route packets take to www.google.com")
+ip = gethostbyname('www.google.com')
+result = traceroute(ip,33434 ,10,1,1)
+log(result,'\n')
+num = 0
+for i in range(1,11):
+  if(result.get(i) is not '*'):
+    num = num + 1
+log("The hop times: " + str(num),'\n')
+```
+
 # File operation:
 - Write hello world to result.txt and then read it.
 ```
@@ -83,11 +133,5 @@ time.time_updatetime(timeport)
 t = time.time_getunixtime()
 log(t)
 ```
-
-# Library for home wireless router
-- Using station as an example. The call `get_station(interface)` returns real-time station data from the router. For detailed information, please see [here](API Documentation)
-```
-for i in range(len(get_station('wlan0'))):
-  log(get_station('wlan0')[i]['station'] + get_station('wlan0')[i]['signal'], '\n')
-log("The number of station: " + str(len(get_station('wlan0'))), '\n')
-```
+# API Documentation:
+For detailed information, please see [here](API Documentation)
