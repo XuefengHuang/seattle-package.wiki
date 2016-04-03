@@ -81,7 +81,7 @@ tx_drop = result['tx_drop']
 ```
 log("The route packets take to www.google.com")
 ip = gethostbyname('www.google.com')
-result = traceroute(ip,33434 ,10,1,1)
+result = traceroute(ip, 33434, 10, 1, 1)
 log(result,'\n')
 num = 0
 for i in range(1,11):
@@ -132,6 +132,32 @@ timeport = list(getresources()[0]["connport"])[0]
 time.time_updatetime(timeport)
 t = time.time_getunixtime()
 log(t)
+```
+# Implementing security Layers
+## What is a security Layer?
+- In SOAR, a security Layer is a layer between a user program and the set of API provided by SOAR testbed. It is used to control the access or use of the interface. It typically blurs the returned data in order to meet a certain privacy requirement.
+- For example, some SOAR interface can return sensitive data from a router, such as the WiFi MAC address, IP address, etc. These data is obtained from the device OS. When a user program uses these interface, if a security Layer is in place, the security Layer will interpose on the call, and manipulate the data returned by the OS before it is returned to the user program.
+
+## An example to blur router MAC Address:
+```
+def reduced_scan():
+  wifi_list = scan()
+  reduced_wifi_list = []
+
+  # Truncate router MAC addresses to the manufacturer ID
+  wifi["BSSID"] = wifi["BSSID"][0:8] + 3*":00"
+  reduced_wifi_list.append(wifi)
+  return reduced_wifi_list
+
+CHILD_CONTEXT_DEF["scan"] = {
+    "type": "func",
+    "args": None,
+    "return": list,
+    "exceptions": "any",
+    "target": reduced_scan,
+}
+
+secure_dispatch_module()
 ```
 # API Documentation:
 For detailed information, please see [here](API Documentation)
