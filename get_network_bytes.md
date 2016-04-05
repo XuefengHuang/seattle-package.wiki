@@ -1,7 +1,7 @@
 # get_network_bytes(interface)
 - Purpose:
   - Return the number of bytes received and transmitted from an Interface.The
-information returned is looked up in the procfs.
+information returned is looked up in the /proc file system.
 - Arguments:
   - interface: the name of the interface to gather network information.
 - Exceptions:
