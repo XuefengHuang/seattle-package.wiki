@@ -1,7 +1,7 @@
 # get_network_packets(interface)
 - Purpose:
   - Return the number of packets received and transmitted from an interface.
-The information returned is looked up in the procfs.
+The information returned is looked up in the /proc file system.
 - Arguments:
   - interface: the name of the interface to gather network information.
 - Exceptions:
